@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Prank Screen FX</string>
+    <string name="tagline">Break It. Fake It. Have Fun.</string>
+    <string name="online_only_notice">Prank Screen FX requires an active internet connection and live server verification to load effect assets. Offline playback is disabled.</string>
+    <string name="no_internet_title">Internet connection required</string>
+    <string name="server_unavailable_title">Unable to connect to our servers</string>
+    <string name="retry">Retry</string>
+</resources>

@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "app_config": {
+      "description": "Global application configuration and ad placement toggles",
+      "fields": {
+        "minSupportedVersionCode": "integer",
+        "latestVersionName": "string",
+        "bannerEnabled": "boolean",
+        "interstitialEnabled": "boolean",
+        "interstitialCooldownSeconds": "integer",
+        "rewardedThemesEnabled": "boolean",
+        "privacyPolicyUrl": "string",
+        "playStoreUrl": "string"
+      }
+    },
+    "effects": {
+      "description": "Prank effect definitions loaded online from Firestore",
+      "fields": {
+        "id": "string",
+        "name": "string",
+        "subtitle": "string",
+        "categoryId": "string",
+        "description": "string",
+        "thumbnailPath": "string",
+        "texturePaths": "array<string>",
+        "soundAssetId": "string",
+        "styles": "array<string>",
+        "intensityLevels": "integer",
+        "supportsShake": "boolean",
+        "supportsTouch": "boolean",
+        "supportsCountdown": "boolean",
+        "featured": "boolean",
+        "enabled": "boolean",
+        "sortOrder": "integer"
+      }
+    },
+    "effect_categories": {
+      "description": "Filterable categories for the home catalogue",
+      "fields": {
+        "id": "string",
+        "name": "string",
+        "sortOrder": "integer",
+        "enabled": "boolean"
+      }
+    },
+    "sound_assets": {
+      "description": "Sound effect Storage references",
+      "fields": {
+        "id": "string",
+        "effectId": "string",
+        "storagePath": "string",
+        "durationMs": "integer",
+        "mimeType": "string"
+      }
+    },
+    "featured_content": {
+      "description": "Featured hero banner references on the Home screen",
+      "fields": {
+        "id": "string",
+        "effectId": "string",
+        "headline": "string",
+        "ctaLabel": "string",
+        "bannerPath": "string",
+        "active": "boolean"
+      }
+    },
+    "maintenance_status": {
+      "description": "Real-time maintenance switch and message",
+      "fields": {
+        "maintenanceMode": "boolean",
+        "message": "string",
+        "estimatedReturnUtc": "string"
+      }
+    },
+    "user_preferences": {
+      "description": "Per-UID user preferences synced to Firestore",
+      "fields": {
+        "soundEnabled": "boolean",
+        "vibrationEnabled": "boolean",
+        "shakeSensitivity": "number (0.1..1.0)",
+        "countdownSeconds": "integer (0..60)",
+        "favoriteEffectIds": "array<string>",
+        "selectedTheme": "string",
+        "unlockedThemes": "array<string>"
+      }
+    }
+  }
+}

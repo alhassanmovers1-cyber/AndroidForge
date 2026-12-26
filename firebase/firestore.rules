@@ -1,0 +1,87 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserPrefs(data) {
+      return data.keys().hasOnly([
+        'soundEnabled',
+        'vibrationEnabled',
+        'shakeSensitivity',
+        'countdownSeconds',
+        'favoriteEffectIds',
+        'selectedTheme',
+        'unlockedThemes'
+      ])
+      && data.soundEnabled is bool
+      && data.vibrationEnabled is bool
+      && data.shakeSensitivity is number
+      && data.shakeSensitivity >= 0.1
+      && data.shakeSensitivity <= 1.0
+      && data.countdownSeconds is int
+      && data.countdownSeconds >= 0
+      && data.countdownSeconds <= 60
+      && data.favoriteEffectIds is list
+      && data.favoriteEffectIds.size() <= 50
+      && data.selectedTheme is string
+      && data.selectedTheme.size() <= 40
+      && data.unlockedThemes is list
+      && data.unlockedThemes.size() <= 20;
+    }
+
+    // Read-only global configuration for authenticated sessions (anonymous or signed-in)
+    match /app_config/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /maintenance_status/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /effects/{effectId} {
+      allow read: if isSignedIn() && resource.data.enabled == true;
+      allow write: if false;
+    }
+
+    match /effect_categories/{categoryId} {
+      allow read: if isSignedIn() && resource.data.enabled == true;
+      allow write: if false;
+    }
+
+    match /sound_assets/{assetId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /featured_content/{docId} {
+      allow read: if isSignedIn() && resource.data.active == true;
+      allow write: if false;
+    }
+
+    // Strict owner-only user preferences; prevent client-side entitlement forgery in production
+    // by updating unlockedThemes via Admin SDK / SSV webhook if monetized.
+    match /user_preferences/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserPrefs(request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidUserPrefs(request.resource.data)
+        && request.resource.data.unlockedThemes == resource.data.unlockedThemes;
+      allow delete: if isOwner(userId);
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
